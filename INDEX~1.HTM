@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>teamvipul.ai - AI, made simple</title>
+<meta name="description" content="Interactive AI news from the last 30 days in plain English, concept infographics, and an image-first motivation gallery." />
+<meta property="og:title" content="teamvipul.ai - AI, made simple" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+      colors: { ink:'#0b1120', panel:'#0f172a', card:'#141f38', card2:'#18233f', line:'#25324d', brand:'#38bdf8', brand2:'#7dd3fc', mut:'#94a3b8' }
+    } }
+  }
+</script>
+<style>
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(1200px 700px at 75% -10%,#1b2b52 0%,#0b1120 55%)}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  .glass{backdrop-filter:blur(12px)}
+  .grad-text{background:linear-gradient(90deg,#38bdf8,#818cf8,#38bdf8);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 8s linear infinite}
+  .floaty{animation:floaty 6s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#25324d;border-radius:8px}
+  .masonry{column-gap:16px}
+  @media(min-width:640px){.masonry{column-count:2}}
+  @media(min-width:1024px){.masonry{column-count:3}}
+  .card-hover{transition:transform .2s ease,border-color .2s ease}
+  .card-hover:hover{transform:translateY(-4px);border-color:#475569}
+</style>
+</head>
+<body class="text-slate-100 font-sans antialiased">
+<div id="root"></div>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.6/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const NEWS = [
+  { date:'Jul 6', cat:'Policy', title:'The UN opens a global dialogue on AI', sum:'UN member states gathered in Geneva to start shaping shared international rules for AI.', why:'The rules that decide which AI tools you can use are being written right now.', url:'https://news.un.org/en/story/2026/07/1167848' },
+  { date:'Jul 1', cat:'Models', title:'Claude Sonnet 5 is now free for everyone', sum:'Anthropic made its most capable everyday model the free default worldwide, close to its top-tier model on many tasks.', why:'A near-flagship AI assistant now costs you nothing.', url:'https://llm-stats.com/llm-updates' },
+  { date:'Jul 1', cat:'Government', title:'California scales an AI assistant for state workers', sum:'Poppy, built by state workers for state workers, is moving toward a full statewide rollout.', why:'AI assistants are becoming normal workplace tools, not just consumer apps.', url:'https://www.buildfastwithai.com/blogs/ai-news-today-july-1-2026' },
+  { date:'Jun 30', cat:'Image AI', title:'Google ships Nano Banana 2 Lite', sum:'Google released its fastest, most cost-efficient Gemini image model yet.', why:'Making custom images for posts and slides keeps getting cheaper and faster.', url:'https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-june-2026/' },
+  { date:'Jun 28', cat:'Image AI', title:'Gemini Omni Flash brings video workflows to APIs', sum:'A natively multimodal model landed in public preview, letting builders create dynamic video for the first time.', why:'AI video is moving from demos into everyday tools.', url:'https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-june-2026/' },
+  { date:'Jun 27', cat:'On-device', title:'Gemma 4 12B runs AI agents on your laptop', sum:'Googles new open model runs locally on just 16GB of memory, with vision and voice built in.', why:'Powerful AI you can run on your own machine, private and free.', url:'https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-june-2026/' },
+  { date:'Jun 26', cat:'Business', title:'Users shift from tokenmaxxing to efficiency', sum:'People are prioritizing efficiency over raw size, pushing labs to cut the cost of running models.', why:'AI is getting cheaper to run for the same quality.', url:'https://www.cnbc.com/2026/06/26/openai-anthropic-new-ai-spending-reality-as-users-shift-to-efficiency.html' },
+  { date:'Jun 24', cat:'Business', title:'Meta pushes a Texas data center past $10B', sum:'Meta raised its El Paso AI data-center investment from $1.5B to over $10B, targeting one gigawatt.', why:'A massive compute buildout is powering the next wave of models.', url:'https://blog.mean.ceo/latest-ai-developments-news-july-2026/' },
+  { date:'Jun 22', cat:'Hardware', title:'OpenAI reveals a custom inference chip', sum:'OpenAI announced its own Jalapeno chip to cut the cost of running its models.', why:'Cheaper chips can mean cheaper AI tools for everyone.', url:'https://www.cnbc.com/2026/06/01/microsoft-and-google-take-on-anthropic-and-openai-in-ai-coding-models.html' },
+  { date:'Jun 20', cat:'Models', title:'Gemini 3.5 Live Translate keeps your voice', sum:'A new audio model does live speech-to-speech translation across 70+ languages while preserving how you sound.', why:'Real-time translation that actually sounds like you.', url:'https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-june-2026/' },
+  { date:'Jun 18', cat:'On-device', title:'Apple announces Foundation Models 3', sum:'Apples third-gen on-device and server models, five in all, were unveiled.', why:'Better AI baked into the iPhone you already own.', url:'https://llm-stats.com/llm-updates' },
+  { date:'Jun 15', cat:'Hardware', title:'Amazon AI chips pass a $20B run rate', sum:'Amazon custom silicon became a top-three datacenter chip business, growing over 100% year on year.', why:'More chip supply can push the price of AI services down.', url:'https://llm-stats.com/llm-updates' },
+  { date:'Jun 12', cat:'Models', title:'Google Gemini gets a Deep Think mode', sum:'A new reasoning mode posted leading scores on tough science benchmarks.', why:'Reasoning models are getting sharper at genuinely hard questions.', url:'https://llm-stats.com/llm-updates' },
+  { date:'Jun 10', cat:'Business', title:'OpenAI and Anthropic file for IPOs', sum:'Both labs filed confidentially for potentially historic public offerings.', why:'The AI industry is maturing into public companies.', url:'https://www.cnbc.com/2026/06/26/openai-anthropic-new-ai-spending-reality-as-users-shift-to-efficiency.html' },
+  { date:'Jun 6', cat:'Models', title:'Microsoft debuts its in-house MAI models', sum:'Seven models under the MAI name, led by a reasoning model tuned for low cost.', why:'More competition means better, cheaper AI for you.', url:'https://blog.mean.ceo/new-ai-model-releases-news-june-2026/' },
+  { date:'Jun 2', cat:'Policy', title:'US issues a major AI innovation and security mandate', sum:'A new federal directive set fresh expectations for advanced AI innovation and security.', why:'Government policy shapes which tools reach you and how.', url:'https://llm-stats.com/llm-updates' },
+  { date:'Jun 1', cat:'Models', title:'Microsoft and Google launch rival coding models', sum:'Both took aim at Anthropic and OpenAI with new models built for writing code.', why:'Better AI coding help is spreading across more tools.', url:'https://www.cnbc.com/2026/06/01/microsoft-and-google-take-on-anthropic-and-openai-in-ai-coding-models.html' }
+];
+const CATS = ['All'].concat(Array.from(new Set(NEWS.map(function(n){return n.cat;}))));
+const CAT_COLOR = { Models:'#38bdf8', 'Image AI':'#a78bfa', Policy:'#f472b6', Business:'#34d399', Hardware:'#fbbf24', 'On-device':'#60a5fa', Government:'#f97316' };
+
+const INFOGRAPHICS = [
+  { title:'How an AI chatbot answers you', file:'assets/infographics/how-llm-works.svg', blurb:'It predicts the next word, not a database lookup.' },
+  { title:'Anatomy of a great prompt', file:'assets/infographics/anatomy-of-a-prompt.svg', blurb:'Role, Context, Format, Ask-back.' },
+  { title:'What is a token?', file:'assets/infographics/what-is-a-token.svg', blurb:'How AI counts length and cost.' },
+  { title:'Training vs. using an AI', file:'assets/infographics/training-vs-inference.svg', blurb:'Studying for years vs. sitting the exam.' }
+];
+const MOT = Array.from({length:10}, function(_,i){ return 'assets/motivation/mot' + String(i+1).padStart(2,'0') + '.jpg'; });
+const SKILLS = [
+  { t:'Give it a Role', d:'Start with Act as a friendly finance coach so the AI knows whose shoes to stand in.' },
+  { t:'Give it Context', d:'Say who it is for, the goal, and the tone you want.' },
+  { t:'Give it a Format', d:'Ask for the shape: Reply as 5 short bullets.' },
+  { t:'Ask it to Ask', d:'End with Ask me questions first. Watch the quality jump.' }
+];
+
+function useReveal() {
+  useEffect(function() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    function show(el){ el.classList.add('in'); }
+    if (!('IntersectionObserver' in window)) { els.forEach(show); return; }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ show(e.target); io.unobserve(e.target); } }); }, { threshold: 0.08 });
+    els.forEach(function(el){ io.observe(el); });
+    var t = setTimeout(function(){ els.forEach(show); }, 1400);
+    return function(){ io.disconnect(); clearTimeout(t); };
+  }, []);
+}
+function Spark(props) {
+  var c = props.c || '#38bdf8', s = props.s || 26;
+  return <svg width={s} height={s} viewBox="0 0 24 24"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4L12 2z" fill={c}/></svg>;
+}
+function CountUp(props) {
+  var end = props.end, dur = props.dur || 1200;
+  var st = useState(0), v = st[0], setV = st[1];
+  var ref = useRef(null); var done = useRef(false);
+  useEffect(function() {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+      if (e.isIntersecting && !done.current) { done.current = true; var t0 = performance.now();
+        var tick = function(t){ var p = Math.min(1, (t - t0) / dur); setV(Math.round(p * end)); if (p < 1) requestAnimationFrame(tick); };
+        requestAnimationFrame(tick); }
+    }); }, { threshold: 0.5 });
+    if (ref.current) io.observe(ref.current); return function(){ io.disconnect(); };
+  }, [end]);
+  return <span ref={ref}>{v}</span>;
+}
+function Nav() {
+  var st = useState(false), open = st[0], setOpen = st[1];
+  var links = [['AI News','#news'],['Explainers','#infographics'],['Motivation','#motivation'],['Skills','#skills'],['About','about.html']];
+  return (
+    <header className="sticky top-0 z-50 glass bg-ink/70 border-b border-line">
+      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+        <a href="#top" className="flex items-center gap-2 font-extrabold tracking-tight"><Spark/> teamvipul.ai</a>
+        <nav className="hidden md:flex items-center gap-7 text-sm">
+          {links.map(function(l){ return <a key={l[0]} href={l[1]} className="text-mut hover:text-white transition">{l[0]}</a>; })}
+          <a href="https://instagram.com/teamvipul.ai" target="_blank" rel="noopener" className="bg-brand text-ink font-bold px-4 py-2 rounded-full hover:-translate-y-0.5 transition">Follow @teamvipul.ai</a>
+        </nav>
+        <button onClick={function(){setOpen(!open);}} className="md:hidden text-2xl">{open ? 'X' : '='}</button>
+      </div>
+      {open && <div className="md:hidden px-5 pb-4 flex flex-col gap-3 border-t border-line bg-ink/90">
+        {links.map(function(l){ return <a key={l[0]} href={l[1]} onClick={function(){setOpen(false);}} className="text-mut hover:text-white py-1">{l[0]}</a>; })}
+        <a href="https://instagram.com/teamvipul.ai" target="_blank" rel="noopener" className="bg-brand text-ink font-bold px-4 py-2 rounded-full text-center">Follow @teamvipul.ai</a>
+      </div>}
+    </header>
+  );
+}
+function Hero() {
+  return (
+    <section className="relative overflow-hidden">
+      <div className="absolute -top-10 right-10 opacity-30 floaty hidden sm:block"><Spark c="#818cf8" s={90}/></div>
+      <div className="absolute top-40 -left-6 opacity-20 floaty hidden sm:block" style={{animationDelay:'2s'}}><Spark c="#38bdf8" s={60}/></div>
+      <div className="max-w-6xl mx-auto px-5 pt-24 pb-16 text-center">
+        <div className="text-brand font-bold tracking-[0.25em] text-xs uppercase reveal">AI, made simple</div>
+        <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] mt-4 mb-5 reveal">The last 30 days in AI,<br/><span className="grad-text">in plain English.</span></h1>
+        <p className="text-mut text-lg max-w-2xl mx-auto mb-8 reveal">A filterable news feed, concept infographics that actually explain things, and a wall of motivation, for everyday people keeping up with the fastest-moving tech on earth.</p>
+        <div className="flex gap-3 justify-center flex-wrap reveal">
+          <a href="#news" className="bg-brand text-ink font-bold px-5 py-3 rounded-full hover:-translate-y-0.5 transition">Explore the feed</a>
+          <a href="https://instagram.com/teamvipul.ai" target="_blank" rel="noopener" className="border border-line px-5 py-3 rounded-full hover:bg-white/5 transition">Follow on Instagram</a>
+        </div>
+        <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mt-14 reveal">
+          {[[NEWS.length,'stories'],[MOT.length,'visuals'],[INFOGRAPHICS.length,'explainers']].map(function(x){ return (
+            <div key={x[1]} className="bg-card/60 border border-line rounded-2xl py-4">
+              <div className="text-3xl font-extrabold text-brand"><CountUp end={x[0]}/></div>
+              <div className="text-mut text-xs uppercase tracking-wider mt-1">{x[1]}</div>
+            </div>); })}
+        </div>
+      </div>
+    </section>
+  );
+}
+function News() {
+  var s1 = useState('All'), cat = s1[0], setCat = s1[1];
+  var s2 = useState(''), q = s2[0], setQ = s2[1];
+  var items = useMemo(function(){ return NEWS.filter(function(n){
+    return (cat === 'All' || n.cat === cat) && (q === '' || (n.title + n.sum).toLowerCase().indexOf(q.toLowerCase()) !== -1);
+  }); }, [cat, q]);
+  return (
+    <section id="news" className="max-w-6xl mx-auto px-5 py-16">
+      <div className="flex items-end justify-between flex-wrap gap-3 mb-6 reveal">
+        <div><div className="text-brand font-bold text-xs uppercase tracking-[0.2em]">AI News</div><h2 className="text-3xl font-extrabold mt-1">What just happened in AI</h2></div>
+        <input value={q} onChange={function(e){setQ(e.target.value);}} placeholder="Search stories..." className="bg-card border border-line rounded-full px-4 py-2 text-sm w-full sm:w-64 focus:outline-none focus:border-brand"/>
+      </div>
+      <div className="flex gap-2 flex-wrap mb-7 reveal">
+        {CATS.map(function(c){ return <button key={c} onClick={function(){setCat(c);}}
+          className={"px-3.5 py-1.5 rounded-full text-sm font-semibold border transition " + (cat===c ? "bg-brand text-ink border-brand" : "border-line text-mut hover:text-white")}>{c}</button>; })}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(function(n,i){ return (
+          <article key={n.title} className="card-hover bg-gradient-to-b from-card to-card2 border border-line rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-1 rounded-md" style={{color:CAT_COLOR[n.cat], background:CAT_COLOR[n.cat]+'1a'}}>{n.cat}</span>
+              <span className="text-mut text-xs">{n.date}</span>
+            </div>
+            <h3 className="font-bold text-lg leading-snug mb-2">{n.title}</h3>
+            <p className="text-mut text-sm">{n.sum}</p>
+            <p className="text-sm mt-3 pt-3 border-t border-dashed border-line"><span className="text-brand2 font-semibold">Why it matters: </span>{n.why}</p>
+            <a href={n.url} target="_blank" rel="noopener" className="inline-block mt-3 text-brand2 text-sm font-semibold hover:underline">Source</a>
+          </article>); })}
+      </div>
+      {items.length === 0 && <p className="text-mut text-center py-10">No stories match that filter.</p>}
+    </section>
+  );
+}
+function Infographics(props) {
+  return (
+    <section id="infographics" className="max-w-6xl mx-auto px-5 py-16">
+      <div className="mb-7 reveal"><div className="text-brand font-bold text-xs uppercase tracking-[0.2em]">Explainers</div><h2 className="text-3xl font-extrabold mt-1">AI concepts, drawn out</h2><p className="text-mut mt-1">Tap any card to view the full infographic.</p></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {INFOGRAPHICS.map(function(g,i){ return (
+          <button key={i} onClick={function(){props.onOpen(i);}} className="group text-left bg-card border border-line rounded-2xl overflow-hidden hover:border-brand transition">
+            <div className="bg-ink/40 overflow-hidden"><img src={g.file} alt={g.title} loading="lazy" className="w-full group-hover:scale-[1.03] transition duration-500"/></div>
+            <div className="p-4 flex items-center justify-between">
+              <div><div className="font-bold">{g.title}</div><div className="text-mut text-sm">{g.blurb}</div></div>
+              <span className="text-brand text-xl">+</span>
+            </div>
+          </button>); })}
+      </div>
+    </section>
+  );
+}
+function Motivation(props) {
+  return (
+    <section id="motivation" className="max-w-6xl mx-auto px-5 py-16">
+      <div className="mb-7 reveal"><div className="text-brand font-bold text-xs uppercase tracking-[0.2em]">Motivation</div><h2 className="text-3xl font-extrabold mt-1">A wall of fuel</h2><p className="text-mut mt-1">Tap to enlarge, arrow keys to browse.</p></div>
+      <div className="masonry">
+        {MOT.map(function(src,i){ return (
+          <button key={i} onClick={function(){props.onOpen(i);}} className="mb-4 block w-full rounded-2xl overflow-hidden border border-line hover:border-brand transition">
+            <img src={src} alt={"Motivation " + (i+1)} loading="lazy" className="w-full hover:scale-[1.02] transition duration-500"/>
+          </button>); })}
+      </div>
+    </section>
+  );
+}
+function Skills() {
+  var st = useState(0), a = st[0], setA = st[1];
+  return (
+    <section id="skills" className="max-w-6xl mx-auto px-5 py-16">
+      <div className="mb-7 reveal"><div className="text-brand font-bold text-xs uppercase tracking-[0.2em]">Skills</div><h2 className="text-3xl font-extrabold mt-1">Learn one useful thing</h2><p className="text-mut mt-1">This week: the 4-part prompt formula.</p></div>
+      <div className="grid md:grid-cols-4 gap-3">
+        {SKILLS.map(function(s,i){ return (
+          <button key={i} onMouseEnter={function(){setA(i);}} onClick={function(){setA(i);}}
+            className={"text-left p-5 rounded-2xl border transition " + (a===i ? "bg-brand/10 border-brand" : "bg-card border-line hover:border-slate-500")}>
+            <div className={"w-9 h-9 rounded-full grid place-items-center font-extrabold mb-3 " + (a===i ? "bg-brand text-ink" : "bg-line text-brand2")}>{i+1}</div>
+            <div className="font-bold">{s.t}</div>
+            <p className={"text-sm mt-1 " + (a===i ? "text-slate-200" : "text-mut")}>{s.d}</p>
+          </button>); })}
+      </div>
+    </section>
+  );
+}
+function Subscribe() {
+  return (
+    <section className="max-w-6xl mx-auto px-5 py-16">
+      <div className="rounded-3xl border border-line bg-gradient-to-br from-[#12203f] to-[#0e1a33] p-10 text-center reveal">
+        <h2 className="text-3xl font-extrabold mb-2">Get it in your inbox</h2>
+        <p className="text-mut mb-6">One short email: the AI news that matters, plus a skill you can use that day.</p>
+        <form action="https://formspree.io/f/your-endpoint" method="POST" className="flex gap-2 max-w-md mx-auto flex-wrap justify-center">
+          <input type="email" name="email" required placeholder="you@email.com" className="flex-1 min-w-[220px] px-4 py-3 rounded-full bg-ink border border-line focus:outline-none focus:border-brand"/>
+          <button className="bg-brand text-ink font-bold px-6 py-3 rounded-full hover:-translate-y-0.5 transition">Subscribe</button>
+        </form>
+      </div>
+    </section>
+  );
+}
+function Lightbox(props) {
+  var index = props.index;
+  useEffect(function() {
+    var k = function(e){ if (e.key === 'Escape') props.onClose(); if (e.key === 'ArrowRight') props.onNav(1); if (e.key === 'ArrowLeft') props.onNav(-1); };
+    window.addEventListener('keydown', k); document.body.style.overflow = index === null ? '' : 'hidden';
+    return function(){ window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, [index]);
+  if (index === null) return null;
+  return (
+    <div className="fixed inset-0 z-[100] bg-black/85 glass flex items-center justify-center p-4" onClick={props.onClose}>
+      <button className="absolute top-5 right-6 text-3xl text-white/80 hover:text-white">X</button>
+      <button onClick={function(e){e.stopPropagation();props.onNav(-1);}} className="absolute left-4 sm:left-8 text-5xl text-white/70 hover:text-white">&#8249;</button>
+      <div className="max-w-3xl w-full" onClick={function(e){e.stopPropagation();}}>{props.render(props.items[index])}</div>
+      <button onClick={function(e){e.stopPropagation();props.onNav(1);}} className="absolute right-4 sm:right-8 text-5xl text-white/70 hover:text-white">&#8250;</button>
+    </div>
+  );
+}
+function App() {
+  useReveal();
+  var m = useState(null), motI = m[0], setMotI = m[1];
+  var g = useState(null), igI = g[0], setIgI = g[1];
+  return (
+    <div id="top">
+      <Nav/>
+      <Hero/>
+      <News/>
+      <Infographics onOpen={setIgI}/>
+      <Motivation onOpen={setMotI}/>
+      <Skills/>
+      <Subscribe/>
+      <footer className="border-t border-line py-9">
+        <div className="max-w-6xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4 text-mut text-sm">
+          <div>(c) 2026 teamvipul.ai - AI, made simple.</div>
+          <div className="flex gap-5">
+            <a href="https://instagram.com/teamvipul.ai" target="_blank" rel="noopener" className="hover:text-white">Instagram</a>
+            <a href="about.html" className="hover:text-white">About</a>
+          </div>
+        </div>
+      </footer>
+      <Lightbox items={MOT} index={motI} onClose={function(){setMotI(null);}} onNav={function(d){setMotI(function(v){return (v+d+MOT.length)%MOT.length;});}}
+        render={function(src){ return <img src={src} className="w-full rounded-2xl shadow-2xl"/>; }} />
+      <Lightbox items={INFOGRAPHICS} index={igI} onClose={function(){setIgI(null);}} onNav={function(d){setIgI(function(v){return (v+d+INFOGRAPHICS.length)%INFOGRAPHICS.length;});}}
+        render={function(g){ return <img src={g.file} className="w-full rounded-2xl shadow-2xl"/>; }} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
